@@ -5,6 +5,11 @@
 * Datum: 2026-07-24
 * Betrifft Invariante(n): keine direkt — stützt aber die CI-Guardrail „kein Merge ohne grüne CI" (CLAUDE.md / ARCHITECTURE.md §8)
 
+> **Nachtrag 2026-12-03:** Ralf hat das Repo bewusst auf **öffentlich** gestellt.
+> Die Formulierungen „Repo bleibt privat“ unten beschreiben den Stand vom
+> 2026-07-24. Die Entscheidung selbst gilt unverändert: `main` bleibt über das
+> Ruleset geschützt (Pflicht-Checks, strict, auch für Admin).
+
 ## Kontext und Problemstellung
 
 Phase 2 hatte Branch Protection als „strukturell nicht möglich" abgehakt
