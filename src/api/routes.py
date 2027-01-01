@@ -10,7 +10,7 @@ import uuid
 from collections.abc import Generator
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -93,6 +93,7 @@ _DEFAULT_DECISION_LIMIT = 50
 _DECISION_FILTERS = frozenset({"all", "traded", "rejected", "hold"})
 _DEFAULT_IMPULSE_LIMIT = 25
 _DEFAULT_CYCLE_LIMIT = 30
+_MAX_LIMIT = 200
 
 
 def _as_float(value: object) -> float | None:
@@ -378,7 +379,7 @@ def _cycle_summary(session: Session, cycle: Cycle) -> CycleSummaryOut:
 
 @router.get("/cycles", response_model=list[CycleSummaryOut])
 def get_cycles(
-    limit: int = _DEFAULT_CYCLE_LIMIT,
+    limit: int = Query(_DEFAULT_CYCLE_LIMIT, ge=1, le=_MAX_LIMIT),
     session: Session = Depends(get_session),
 ) -> list[CycleSummaryOut]:
     """F088: the newest orchestrator runs with their counts, tokens and cost."""
@@ -471,7 +472,7 @@ def _decision_verdict(decision: Decision) -> str:
 
 @router.get("/research/impulses", response_model=list[ImpulseSummaryOut])
 def get_impulses(
-    limit: int = _DEFAULT_IMPULSE_LIMIT,
+    limit: int = Query(_DEFAULT_IMPULSE_LIMIT, ge=1, le=_MAX_LIMIT),
     session: Session = Depends(get_session),
 ) -> list[ImpulseSummaryOut]:
     """F087 entry point: research items at least one persona actually cited.
@@ -857,7 +858,7 @@ def get_persona_transactions(
 def get_persona_decisions(
     name: str,
     mode: PortfolioMode = PortfolioMode.PAPER,
-    limit: int = _DEFAULT_DECISION_LIMIT,
+    limit: int = Query(_DEFAULT_DECISION_LIMIT, ge=1, le=_MAX_LIMIT),
     filter: str = "all",
     session: Session = Depends(get_session),
 ) -> list[DecisionOut]:
