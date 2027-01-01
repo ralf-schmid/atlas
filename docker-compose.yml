@@ -12,7 +12,8 @@ services:
     ports:
       # Auf der UGREEN via ATLAS_BIND_IP=192.168.178.116 (.env) an das LAN-Interface
       # gebunden — erreichbar im 192.168.178.0/24, aber nicht auf anderen Interfaces.
-      - "${ATLAS_BIND_IP:-0.0.0.0}:5432:5432"
+      # Ohne die Variable nur localhost: ein fehlender .env-Eintrag oeffnet nichts.
+      - "${ATLAS_BIND_IP:-127.0.0.1}:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -22,10 +23,10 @@ services:
       retries: 10
 
   litellm:
-    # LiteLLM v1.108.11 (LTS-Linie) — per Digest gepinnt (2026-11-18, Security:
-    # CVE-2026-114612 / GHSA-7hp6-4w63-5g45 und GHSA-g5ff-637f-6q2m, beide in v1.92.0).
+    # LiteLLM v1.108.36 (LTS-Linie) — per Digest gepinnt (2027-01-01, Security:
+    # glibc CVE-2026-146838, Node.js CVE-2026-143945, orjson CVE-2026-120506 in v1.108.11).
     # Update: neuen Digest eintragen + Deployment verifizieren.
-    image: ghcr.io/berriai/litellm:v1.108.11-lts@sha256:95253c31752cc3efc6c60f7e1a0ec064ede73ba48c19cc466a8af71e7fec48a7
+    image: ghcr.io/berriai/litellm:v1.108.36-lts@sha256:d99a87ebbfc0499cd8b19dadb06a2d98b3489eb107953a953e71035f7a14fc73
     restart: unless-stopped
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
@@ -35,10 +36,10 @@ services:
       OPENCODE_API_KEY: ${OPENCODE_API_KEY:-}
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
     volumes:
-      - ./config/litellm_proxy_config.yaml:/app/config.yaml
+      - ./config/litellm_proxy_config.yaml:/app/config.yaml:ro
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     ports:
-      - "${ATLAS_BIND_IP:-0.0.0.0}:4000:4000"
+      - "${ATLAS_BIND_IP:-127.0.0.1}:4000:4000"
     healthcheck:
       # python statt curl: das Chainguard-basierte LiteLLM-Image enthaelt kein curl,
       # der alte Check war dauerhaft "unhealthy" obwohl der Dienst antwortete.
@@ -96,7 +97,7 @@ services:
     ports:
       # Gleiche Interface-Bindung wie postgres/litellm: die API hat bewusst keine
       # Auth-Schicht (F007) — sie darf nur im LAN erreichbar sein.
-      - "${ATLAS_BIND_IP:-0.0.0.0}:8000:8000"
+      - "${ATLAS_BIND_IP:-127.0.0.1}:8000:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
@@ -115,7 +116,7 @@ services:
     ports:
       # Host port 3001, not 3000 — 3000 is taken by the existing Grafana instance
       # on the UGREEN (ARCHITECTURE.md "Grafana: bestehende Instanz").
-      - "${ATLAS_BIND_IP:-0.0.0.0}:3001:3000"
+      - "${ATLAS_BIND_IP:-127.0.0.1}:3001:3000"
 
   scheduler:
     # Same image as api (Dockerfile.api includes scripts/), different entrypoint —
@@ -178,6 +179,10 @@ services:
       # container and needs to see the same ledger state, not a second,
       # independent empty one.
       - ./data/ledger:/app/data/ledger
+      # /hitl on|off writes this file in the telegram-bot container. Without the
+      # shared mount each container keeps its own baked-in copy and the switch
+      # never reaches the scheduler.
+      - ./config/hitl.yaml:/app/config/hitl.yaml:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -219,6 +224,9 @@ services:
       # this container and must see the same on-disk ledger state, not its own
       # separate (and otherwise ephemeral) one.
       - ./data/ledger:/app/data/ledger
+      # Same file as the scheduler, writable: /hitl on|off changes it. The host
+      # file needs group write (container user is UID 3001, GID 3000).
+      - ./config/hitl.yaml:/app/config/hitl.yaml
     depends_on:
       postgres:
         condition: service_healthy
