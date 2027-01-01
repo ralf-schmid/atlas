@@ -1148,3 +1148,12 @@ def test_leaderboard_malus_covers_all_trades_after_f113(client: TestClient, sess
     assert row["malus_trade_count"] == 3
     assert row["slippage_malus_usd"] > 0
     assert row["adjusted_return"] < row["raw_return"]
+
+
+@pytest.mark.parametrize("limit", [-1, 0, 201])
+@pytest.mark.parametrize(
+    "path", ["/api/cycles", "/api/research/impulses", "/api/personas/VULTURE/decisions"]
+)
+def test_limit_is_bounded(client: TestClient, path: str, limit: int) -> None:
+    """The API has no auth layer — one request must not be able to load whole tables."""
+    assert client.get(path, params={"limit": limit}).status_code == 422
