@@ -13,7 +13,7 @@ Phase 4 (Scheduler seit 07.07.2026 live, siehe `docs/dod/phase-4.md`).
 - Shared-Research-Layer: Recherche läuft einmal pro Zyklus, alle Personas bewerten dieselben Impulse (§2, Kernprinzip 2)
 - Guardrails in **zwei Ebenen**: systemweit vs. persona-spezifisch (§6)
 - HITL via **Telegram-Bot**, phasenweise zu-/abschaltbar (§5.3, §6.4); Alerts + Tagesdigest via Telegram (§6.4, §9.3)
-- Fixiert: LangGraph + MCP, LiteLLM, Postgres, Next.js/React + FastAPI (mobile-first), Grafana-Anbindung, GitHub Private Repo mit CI ab Phase 2
+- Fixiert: LangGraph + MCP, LiteLLM, Postgres, Next.js/React + FastAPI (mobile-first), Grafana-Anbindung, GitHub-Repo (seit 2026-12-03 öffentlich) mit CI ab Phase 2
 - Whitelisting bewusst entfernt — nur technische Handelbarkeit als Filter (§6.1)
 - Lokale-LLM-Prüfung UGREEN/32 GB durchgeführt (§3.3.1), Groq/Multi-LLM-Strategie (§3.3.2)
 - Zeitschriften-Ingestion konkretisiert: boersenmedien.com-Abos, Mail-Trigger + PDF-Fallback (§3.5.1); aktienfinder via Screen-Grabbing (§3.5.2)

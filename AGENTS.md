@@ -55,7 +55,7 @@ und Leitplanken für die Implementierung.
   konto.boersenmedien.com): **PDF-Fallback zuerst bauen**, Auto-Download danach.
   aktienfinder.de via Screen-Grabbing (DOM-Extraktion + Beleg-Screenshot).
   Agenten lesen ausschließlich aus der DB, nie direkt aus dem Internet.
-- **Repo:** GitHub, privat. CI (GitHub Actions) ab Phase 2: ruff, mypy
+- **Repo:** GitHub, öffentlich. CI (GitHub Actions) ab Phase 2: ruff, mypy
   (strict für `src/risk`, `src/broker`), pytest, gitleaks. Branch Protection:
   kein Merge ohne grüne CI. **Aktiv seit 2026-07-24** für `main` — als
   Repository **Ruleset** (auf privaten Free-Repos verfügbar; die klassische
