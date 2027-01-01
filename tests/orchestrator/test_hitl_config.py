@@ -4,7 +4,10 @@ F078 (set_hitl_required — the /hitl Telegram command actually writing this fil
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+import yaml
 
 from src.db.models import PortfolioMode
 from src.orchestrator.hitl_config import is_hitl_required, set_hitl_required
@@ -50,3 +53,14 @@ def test_set_hitl_required_rejects_config_without_the_target_mode_line(tmp_path)
 
     with pytest.raises(ValueError, match="paper"):
         set_hitl_required(True, mode=PortfolioMode.PAPER, path=path)
+
+
+def test_compose_shares_one_hitl_file_between_bot_and_scheduler() -> None:
+    """/hitl runs in the telegram-bot container, is_hitl_required in both — without a
+    shared file the bot confirms a switch the scheduler never sees."""
+    compose = yaml.safe_load(
+        (Path(__file__).resolve().parents[2] / "docker-compose.yml").read_text()
+    )
+    mount = "./config/hitl.yaml:/app/config/hitl.yaml"
+    assert mount in compose["services"]["telegram-bot"]["volumes"]
+    assert f"{mount}:ro" in compose["services"]["scheduler"]["volumes"]
